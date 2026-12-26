@@ -1,0 +1,6 @@
+# Linux build settings. The shared ones are in the Krypton repository.
+is_debug = false
+is_official_build = true
+
+# Kerberos sign-in would need the system's library at build time.
+use_kerberos = false
