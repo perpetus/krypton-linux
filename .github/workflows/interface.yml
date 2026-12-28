@@ -56,6 +56,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends clang lld libxkbcommon-dev pkg-config
+      - name: Apply the GPUI patches
+        # Cargo reads the unpatched sources first and rewrites the lock file.
+        working-directory: interface
+        run: |
+          cargo xtask gpui apply
+          git checkout -- Cargo.lock
       - name: Build the interface
         working-directory: interface
         run: python3 tools/build_linux_module.py "$RUNNER_TEMP/interface"
