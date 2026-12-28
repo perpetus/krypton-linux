@@ -1,0 +1,75 @@
+name: Add the interface
+run-name: Add the interface (${{ inputs.processor }})
+
+# Builds Krypton's interface and puts it into a finished browser package, which
+# takes minutes. A change to the interface alone needs no new browser build.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the run that built the browser
+        type: string
+        required: true
+      processor:
+        type: choice
+        options: [x64, arm64]
+        default: x64
+      interface-ref:
+        description: KryptonRS revision
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  interface:
+    runs-on: ${{ inputs.processor == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: perpetus/KryptonRS
+          ref: ${{ inputs.interface-ref }}
+          submodules: recursive
+          path: interface
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: perpetus/Krypton
+          sparse-checkout: chromium_src/chrome/browser/ui/krypton_ui/include
+          path: browser
+          persist-credentials: false
+      - name: Download the browser
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: krypton-*-linux-${{ inputs.processor }}-test.tar.xz
+          merge-multiple: true
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/browser
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends clang lld libxkbcommon-dev pkg-config
+      - name: Build the interface
+        working-directory: interface
+        run: python3 tools/build_linux_module.py "$RUNNER_TEMP/interface"
+      - name: Add it to the browser
+        run: |
+          python3 tools/add_interface.py --interface "$RUNNER_TEMP/interface" \
+            --package "$RUNNER_TEMP"/browser/krypton-*.tar.xz \
+            --contract browser/chromium_src/chrome/browser/ui/krypton_ui/include/krypton_ui/abi.h \
+            --output "$RUNNER_TEMP/package"
+          echo "name=$(basename "$RUNNER_TEMP"/package/*.tar.xz)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.name }}
+          path: ${{ runner.temp }}/package/${{ env.name }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
