@@ -6,10 +6,11 @@ this repository holds only what belongs to Linux.
 
 **Status: in development.** There is no release yet, and expect problems:
 
-- **No Krypton interface yet.** Browser windows show Chromium's standard tabs and
-  toolbar. The interface with the sidebar and Spaces is a Windows module so far.
+- **The Krypton interface needs Wayland.** The sidebar, Spaces and the rest of
+  Krypton's own interface work in Wayland sessions such as GNOME and Plasma. In an
+  X11 session, windows show Chromium's standard tabs and toolbar.
 - **No on-device translation, voice typing or assistant.** Their engines are
-  Windows modules too.
+  Windows modules so far.
 - **No installer and no updates.** Builds here are test packages.
 
 ## Build on GitHub
@@ -36,6 +37,13 @@ Progress is kept for 30 days.
 | `scope` | `own-code` stops after Krypton's own and patched files |
 | `browser-ref` | the Krypton revision to build |
 | `fresh` | ignore the progress of earlier runs |
+
+### Add the interface
+
+A finished build has no Krypton interface yet. Run the **Add the interface**
+workflow with the number of that build. It compiles
+[KryptonRS](https://github.com/perpetus/KryptonRS), puts it into the package and
+takes minutes, so a change to the interface alone needs no new browser build.
 
 ## Start a test package
 
@@ -75,7 +83,8 @@ The result is in `Krypton/build/src/out/Default`.
 | --- | --- |
 | `flags.linux.gn` | build settings for Linux; the shared ones are in Krypton |
 | `downloads.ini` | the Linux compilers and tools, with their checksums |
-| `.github/workflows/` | the staged build |
+| `.github/workflows/` | the staged build, and the interface |
+| `tools/` | puts the interface into a finished package |
 
 Patches that only Linux needs would go into `patches/`, listed in
 `patches/series`. There are none yet.
