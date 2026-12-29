@@ -45,7 +45,8 @@ def unpack(archive, root):
         if not (folder / name).is_file():
             raise SystemExit(f'{archive.name} has no {name}')
     for path in folder.rglob('*'):
-        runs = path.is_dir() or path.stat().st_mode & 0o111
+        # rpmbuild reads what a library needs only if it is executable.
+        runs = path.is_dir() or path.stat().st_mode & 0o111 or '.so' in path.suffixes
         path.chmod(0o755 if runs else 0o644)
     folder.chmod(0o755)
     # Some systems don't let programs make their own sandbox. This helper can.

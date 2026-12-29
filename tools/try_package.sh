@@ -30,10 +30,11 @@ fi
 [[ $(stat -c '%a %U' /opt/krypton/chrome-sandbox) == '4755 root' ]]
 [[ -f /usr/share/applications/krypton.desktop ]]
 
+# Small images have no su.
 useradd --create-home visitor
+as_visitor=(chroot "--userspec=$(id -u visitor):$(id -g visitor)" / env HOME=/home/visitor)
 # A container doesn't let the browser make its sandbox.
-page=$(timeout 60 su visitor -c \
-  "krypton --headless --no-sandbox --disable-gpu --dump-dom 'data:text/html,<p id=ok>works</p>'" \
-  2> /tmp/log) || { tail -20 /tmp/log >&2; exit 1; }
+page=$(timeout 60 "${as_visitor[@]}" krypton --headless --no-sandbox --disable-gpu \
+  --dump-dom 'data:text/html,<p id=ok>works</p>' 2> /tmp/log) || { tail -20 /tmp/log >&2; exit 1; }
 grep -q '<p id="ok">works</p>' <<< "$page"
-echo "$(. /etc/os-release && echo "$PRETTY_NAME"): $(su visitor -c 'krypton --version')"
+echo "$(. /etc/os-release && echo "$PRETTY_NAME"): $("${as_visitor[@]}" krypton --version)"
