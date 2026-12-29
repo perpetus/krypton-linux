@@ -1,0 +1,85 @@
+Subject: Load the protected-video module before the sandbox closes
+
+On Linux the module can only be loaded in the zygote, before its sandbox
+closes. Krypton registers it only when the user allows protected video, and
+that choice didn't exist in the zygote yet, so the module was never loaded and
+every page was refused its keys. Read the saved choice there.
+
+--- a/chrome/common/media/cdm_registration.cc
++++ b/chrome/common/media/cdm_registration.cc
+@@ -6,6 +6,7 @@
+ 
+ #include <memory>
+ #include <optional>
++#include <string>
+ #include <utility>
+ 
+ #include "base/check.h"
+@@ -13,12 +14,15 @@
+ #include "base/feature_list.h"
+ #include "base/files/file_path.h"
+ #include "base/files/file_util.h"
++#include "base/json/json_reader.h"
+ #include "base/logging.h"
+ #include "base/path_service.h"
++#include "base/values.h"
+ #include "base/version.h"
+ #include "build/build_config.h"
+ #include "components/cdm/common/buildflags.h"
+ #include "content/public/common/cdm_info.h"
++#include "content/public/common/content_switches.h"
+ #include "media/base/cdm_capability.h"
+ #include "media/base/media_switches.h"
+ #include "media/cdm/cdm_type.h"
+@@ -305,6 +309,38 @@
+   AddSoftwareSecureWidevine(cdms);
+   AddHardwareSecureWidevine(cdms);
+ }
++
++#if BUILDFLAG(IS_LINUX)
++// Whether the user allows protected video, as saved by the last session.
++bool IsWidevineAllowedInLocalState() {
++  base::FilePath path;
++  std::string local_state;
++  if (!base::PathService::Get(chrome::FILE_LOCAL_STATE, &path) ||
++      !base::ReadFileToString(path, &local_state)) {
++    return false;
++  }
++  const std::optional<base::DictValue> prefs = base::JSONReader::ReadDict(
++      local_state, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++  if (!prefs) {
++    return false;
++  }
++  // Without a saved choice, use the default of
++  // krypton::privacy::RegisterLocalState().
++  return prefs
++      ->FindBoolByDottedPath(
++          krypton::privacy::PrefName(krypton::privacy::Id::kWidevine))
++      .value_or(true);
++}
++
++// The module must be loaded before the zygote's sandbox closes. Krypton's
++// startup choices don't exist in that process, so AddWidevine() adds nothing.
++void AddWidevineInZygote(std::vector<content::CdmInfo>* cdms) {
++  AddSoftwareSecureWidevine(cdms);
++  if (!cdms->empty() && !IsWidevineAllowedInLocalState()) {
++    cdms->clear();
++  }
++}
++#endif  // BUILDFLAG(IS_LINUX)
+ #endif  // BUILDFLAG(ENABLE_WIDEVINE)
+ 
+ #if BUILDFLAG(ENABLE_LIBRARY_CDMS)
+@@ -413,6 +449,12 @@
+ 
+ #if BUILDFLAG(ENABLE_WIDEVINE)
+   AddWidevine(cdms);
++#if BUILDFLAG(IS_LINUX)
++  if (base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
++          switches::kProcessType) == switches::kZygoteProcess) {
++    AddWidevineInZygote(cdms);
++  }
++#endif
+ #endif
+ 
+ #if BUILDFLAG(ENABLE_LIBRARY_CDMS)

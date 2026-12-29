@@ -114,11 +114,9 @@ The result is in `Krypton/build/src/out/Default`.
 | `flags.linux.gn` | build settings for Linux; the shared ones are in Krypton |
 | `downloads.ini` | the Linux compilers and tools, with their checksums |
 | `.github/workflows/` | the staged build, and the packages |
+| `patches/` | changes to the browser that only Linux needs, applied in the order of `patches/series` |
 | `packaging/` | the menu entry, and what each distribution calls the libraries |
 | `tools/` | adds the interface to a finished browser and makes the packages |
-
-Patches that only Linux needs would go into `patches/`, listed in
-`patches/series`. There are none yet.
 
 ## Report a problem
 
