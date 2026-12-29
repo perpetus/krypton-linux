@@ -14,6 +14,7 @@ import shutil
 import sys
 import tarfile
 import tempfile
+from xml.etree import ElementTree
 
 import linked_libraries
 import package_formats
@@ -30,6 +31,17 @@ def copy(source, target, mode=0o644):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
     target.chmod(mode)
+
+
+def copy_svg(source, target):
+    """Copy with plain tag names. Desktops don't take <ns0:svg> for a picture."""
+    ElementTree.register_namespace('', 'http://www.w3.org/2000/svg')
+    picture = ElementTree.parse(source)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    picture.write(target, encoding='utf-8', xml_declaration=True)
+    target.chmod(0o644)
+    if b'<svg ' not in target.read_bytes():
+        raise SystemExit(f'{source.name} is no usable icon')
 
 
 def unpack(archive, root):
@@ -66,7 +78,7 @@ def add_desktop_files(root, branding):
         path.chmod(0o644)
     for name, size in ICONS.items():
         copy(branding / name, share / f'icons/hicolor/{size}/apps/krypton.png')
-    copy(branding / 'product_logo.svg', share / 'icons/hicolor/scalable/apps/krypton.svg')
+    copy_svg(branding / 'product_logo.svg', share / 'icons/hicolor/scalable/apps/krypton.svg')
     command = root / 'usr/bin/krypton'
     command.parent.mkdir(parents=True)
     command.symlink_to(f'/{INSTALLED}/krypton')
