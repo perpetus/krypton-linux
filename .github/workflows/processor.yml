@@ -126,3 +126,13 @@ jobs:
         run: |
           echo '::error::The build needs more time. Start it again; it continues from the saved progress.'
           exit 1
+
+  # Installable packages with Krypton's interface.
+  packages:
+    needs: result
+    if: ${{ !cancelled() && needs.result.result == 'success' && inputs.scope == 'browser' }}
+    uses: ./.github/workflows/interface.yml
+    with:
+      run: ${{ github.run_id }}
+      processor: ${{ inputs.processor }}
+      browser-ref: ${{ inputs.browser-commit }}

@@ -3,8 +3,9 @@
 # Use of this source code is governed by the GPL-3.0 license in LICENSE.
 """Put the interface beside the browser in a finished test package.
 
-The package keeps its name. Refuses an interface whose C contract differs from
-the browser's, or whose files differ from their manifest.
+The new package drops the "-test" from the browser's name. Refuses an interface
+whose C contract differs from the browser's, or whose files differ from their
+manifest.
 """
 
 import argparse
@@ -46,7 +47,7 @@ def main():
     args = parser.parse_args()
     names = checked_files(args.interface, args.contract)
     args.output.mkdir(parents=True, exist_ok=True)
-    package = args.output / args.package.name
+    package = args.output / args.package.name.replace('-test.tar.xz', '.tar.xz')
     if package.exists():
         raise SystemExit(f'{package} already exists')
     with tempfile.TemporaryDirectory(dir=args.output) as unpacked:
