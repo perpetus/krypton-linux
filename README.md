@@ -38,6 +38,7 @@ Progress is kept for 30 days.
 | `scope` | `own-code` stops after Krypton's own and patched files |
 | `browser-ref` | the Krypton revision to build |
 | `fresh` | ignore the progress of earlier runs |
+| `release` | also make the startup files that a test build leaves out; pages open faster |
 
 ### Make packages again
 

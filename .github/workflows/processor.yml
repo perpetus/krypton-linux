@@ -20,6 +20,9 @@ on:
       fresh:
         type: boolean
         default: false
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +36,7 @@ jobs:
       processor: ${{ inputs.processor }}
       scope: ${{ inputs.scope }}
       fresh: ${{ inputs.fresh }}
+      release: ${{ inputs.release }}
       split: '3'
   parts:
     needs: stage-1
@@ -48,6 +52,7 @@ jobs:
       processor: ${{ inputs.processor }}
       scope: ${{ inputs.scope }}
       fresh: ${{ inputs.fresh }}
+      release: ${{ inputs.release }}
       part: ${{ matrix.part }}
   stage-2:
     needs: [stage-1, parts]
@@ -58,6 +63,7 @@ jobs:
       processor: ${{ inputs.processor }}
       scope: ${{ inputs.scope }}
       fresh: ${{ inputs.fresh }}
+      release: ${{ inputs.release }}
       merge-parts: ${{ needs.stage-1.outputs.parts != '[]' }}
   stage-3:
     needs: stage-2
@@ -68,6 +74,7 @@ jobs:
       processor: ${{ inputs.processor }}
       scope: ${{ inputs.scope }}
       fresh: ${{ inputs.fresh }}
+      release: ${{ inputs.release }}
   stage-4:
     needs: stage-3
     if: ${{ !cancelled() && needs.stage-3.result == 'success' && needs.stage-3.outputs.finished == 'false' }}

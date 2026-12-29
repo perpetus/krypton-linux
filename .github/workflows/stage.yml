@@ -17,6 +17,9 @@ on:
       fresh:
         type: boolean
         default: false
+      release:
+        type: boolean
+        default: false
       split:
         description: How many machines may compile parts after this stage
         type: string
@@ -76,6 +79,7 @@ jobs:
           started: ${{ steps.start.outputs.seconds }}
           scope: ${{ inputs.scope }}
           fresh: ${{ inputs.fresh }}
+          release: ${{ inputs.release }}
           split: ${{ inputs.split }}
           part: ${{ inputs.part }}
           merge-parts: ${{ inputs.merge-parts }}
