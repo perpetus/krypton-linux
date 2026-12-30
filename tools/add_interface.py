@@ -3,7 +3,7 @@
 # Use of this source code is governed by the GPL-3.0 license in LICENSE.
 """Put the interface beside the browser in a finished test package.
 
-The new package drops the "-test" from the browser's name. Refuses an interface
+The new package and its folder drop the "-test" from the browser's name. Refuses an interface
 whose C contract differs from the browser's, or whose files differ from their
 manifest.
 """
@@ -56,6 +56,7 @@ def main():
         folder, = Path(unpacked).iterdir()
         if not (folder / 'krypton').is_file():
             raise SystemExit(f'{args.package.name} holds no browser')
+        folder = folder.rename(folder.with_name(package.name.removesuffix('.tar.xz')))
         for name in names:
             destination = folder / name
             destination.parent.mkdir(parents=True, exist_ok=True)
