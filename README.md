@@ -4,15 +4,50 @@ Build settings and workflows for the Linux version of Krypton, a free, private
 browser. The browser's source is in [Krypton](https://github.com/perpetus/Krypton);
 this repository holds only what belongs to Linux.
 
-**Status: in development.** There is no release yet, and expect problems:
+**[Download the newest release](https://github.com/perpetus/krypton-linux/releases/latest)**
+and see [how to install it](#install-a-package). The Linux version is new, so
+expect a few rough edges:
 
 - **The Krypton interface needs Wayland.** The sidebar, Spaces and the rest of
   Krypton's own interface work in Wayland sessions such as GNOME and Plasma. In an
-  X11 session, windows show Chromium's standard tabs and toolbar.
-- **No on-device translation, voice typing or assistant.** Their engines are
-  Windows modules so far.
+  X11 session, windows show plain tabs and a plain toolbar.
+- **No on-device translation, voice typing or spell checker.** They only work on
+  Windows so far.
 - **No automatic updates.** Install a newer package over the old one. Your
   profile stays.
+- **No version for ARM computers.** The build supports ARM, but no ARM package has
+  been tried or released.
+
+## Install a package
+
+Download the package for your system from the
+[newest release](https://github.com/perpetus/krypton-linux/releases/latest) and run
+the command in the folder you saved it to:
+
+| System | Command |
+| --- | --- |
+| Debian, Ubuntu, Linux Mint, Pop!_OS | `sudo apt install ./krypton_*.deb` |
+| Fedora | `sudo dnf install ./krypton-*.rpm` |
+| openSUSE | `sudo zypper install --allow-unsigned-rpm ./krypton-*.rpm` |
+| Arch Linux, Manjaro, EndeavourOS | `sudo pacman -U ./krypton-*.pkg.tar.zst` |
+
+Krypton is then in the application menu, and `krypton` starts it from a terminal.
+It is installed in `/opt/krypton`. Remove it with your system's package manager;
+the package is called `krypton`.
+
+### Without installing
+
+Any other distribution can use the `.tar.xz` file. Unpack it and run `./krypton`
+in the new folder.
+
+If Krypton reports that it has no usable sandbox, your system doesn't let programs
+create their own. Give the included helper the rights it needs, and don't turn the
+sandbox off:
+
+```bash
+sudo chown root:root chrome-sandbox
+sudo chmod 4755 chrome-sandbox
+```
 
 ## Build on GitHub
 
@@ -57,36 +92,6 @@ alone needs no new browser build.
 It then installs each package in a fresh container of every distribution in the
 table below, looks for missing libraries and loads a page. Arch Linux has no ARM
 container, so its ARM package isn't tried.
-
-## Install a package
-
-Download the package for your system from a finished run and unpack the `.zip`
-file around it. Run the command in the folder of the package:
-
-| System | Command |
-| --- | --- |
-| Debian, Ubuntu, Linux Mint, Pop!_OS | `sudo apt install ./krypton_*.deb` |
-| Fedora | `sudo dnf install ./krypton-*.rpm` |
-| openSUSE | `sudo zypper install --allow-unsigned-rpm ./krypton-*.rpm` |
-| Arch Linux, Manjaro, EndeavourOS | `sudo pacman -U ./krypton-*.pkg.tar.zst` |
-
-Krypton is then in the application menu, and `krypton` starts it from a terminal.
-It is installed in `/opt/krypton`. Remove it with your system's package manager;
-the package is called `krypton`.
-
-### Without installing
-
-Any other distribution can use the `.tar.xz` file. Unpack it and run `./krypton`
-in the new folder.
-
-If Krypton reports that it has no usable sandbox, your system doesn't let programs
-create their own. Give the included helper the rights it needs, and don't turn the
-sandbox off:
-
-```bash
-sudo chown root:root chrome-sandbox
-sudo chmod 4755 chrome-sandbox
-```
 
 ## Build on your own computer
 
