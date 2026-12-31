@@ -1,0 +1,21 @@
+Subject: Answer cursor queries before the first window exists
+
+A quick window is placed near the pointer. When a link in another app starts
+Krypton, that window is the first one, so there was no window to work out a
+position from and the browser crashed. Return the origin then: the system
+decides where a window opens, so only the display it names matters.
+
+--- a/ui/ozone/platform/wayland/host/wayland_screen.cc
++++ b/ui/ozone/platform/wayland/host/wayland_screen.cc
+@@ -393,7 +393,10 @@
+ 
+   // Otherwise, make sure the returned point does not overlap any known window.
+   auto* window = connection_->window_manager()->GetWindowWithLargestBounds();
+-  CHECK(window, base::NotFatalUntil::M163);
++  // There is none yet while the first window is being placed.
++  if (!window) {
++    return gfx::Point();
++  }
+   const gfx::Rect bounds = window->GetBoundsInDIP();
+   return gfx::Point(bounds.width() + 10, bounds.height() + 10);
+ }
